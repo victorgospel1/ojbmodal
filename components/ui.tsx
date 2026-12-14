@@ -230,7 +230,7 @@ export function PhoneCard({ p, priority }: { p: CardProduct; priority?: boolean 
 
 export function ProductGrid({ products, className = "" }: { products: CardProduct[]; className?: string }) {
   return (
-    <div className={`grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-6 md:grid-cols-4 lg:grid-cols-5 ${className}`}>
+    <div className={`grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-6 md:grid-cols-4 ${className}`}>
       {products.map((p) => (
         <ProductCard key={p._id} p={p} />
       ))}
@@ -246,9 +246,9 @@ export function ProductRow({ title, href, products, eyebrow }: { title: string; 
       <SectionHeader title={title} href={href} eyebrow={eyebrow} />
       <m.div
         {...staggerProps}
-        className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-x-4 sm:gap-y-6 sm:overflow-visible sm:px-0 md:grid-cols-4 lg:grid-cols-5"
+        className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-x-4 sm:gap-y-6 sm:overflow-visible sm:px-0 md:grid-cols-4"
       >
-        {products.slice(0, 10).map((p, i) => (
+        {products.slice(0, 8).map((p, i) => (
           <m.div key={p._id} variants={staggerItem} className="w-[46%] shrink-0 snap-start sm:w-auto">
             <ProductCard p={p} priority={i < 2} />
           </m.div>
@@ -260,7 +260,7 @@ export function ProductRow({ title, href, products, eyebrow }: { title: string; 
 
 export function ProductGridSkeleton({ n = 10 }: { n?: number }) {
   return (
-    <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-5">
+    <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4">
       {Array.from({ length: n }).map((_, i) => (
         <div key={i}>
           <div className="skeleton aspect-square" />
@@ -311,8 +311,8 @@ export function PickGrid({ eyebrow, title, sub, products, href }: { eyebrow?: st
           ))}
         </div>
       )}
-      <div key={cat} className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 md:grid-cols-4 lg:grid-cols-5">
-        {list.slice(0, 10).map((p, i) => (
+      <div key={cat} className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 md:grid-cols-4">
+        {list.slice(0, 8).map((p, i) => (
           <ProductCard key={p._id} p={p} i={i} />
         ))}
       </div>

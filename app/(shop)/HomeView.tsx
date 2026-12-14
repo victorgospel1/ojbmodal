@@ -7,7 +7,7 @@ import { ChevronRight } from "lucide-react";
 import type { api } from "@/convex/_generated/api";
 import { FeatureCard, ProductCard, ProductImage, type CardProduct } from "@/components/ui";
 import { m, reveal } from "@/components/motion";
-import { Slideshow, type Slide } from "@/components/Slideshow";
+import { CategorySlide, type CatTile } from "@/components/CategorySlide";
 import { discountPct, naira } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { useSettings } from "@/components/Providers";
@@ -30,9 +30,9 @@ function Row({ title, href, products, className = "" }: { title: string; href: s
   return (
     <m.section {...reveal} className={`container-x mt-10 sm:mt-14 ${className}`}>
       <Head title={title} href={href} />
-      <div className="no-scrollbar -mx-4 flex snap-x scroll-pl-4 gap-2.5 overflow-x-auto px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+      <div className="no-scrollbar -mx-4 flex snap-x scroll-pl-4 gap-2.5 overflow-x-auto px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 md:grid-cols-4">
         {products.slice(0, 6).map((p, i) => (
-          <div key={p._id} className={`w-[46%] shrink-0 snap-start sm:w-auto ${i === 3 ? "hidden md:block" : i === 4 ? "hidden lg:block" : i === 5 ? "hidden xl:block" : ""}`}>
+          <div key={p._id} className={`w-[46%] shrink-0 snap-start sm:w-auto ${i === 3 ? "hidden md:block" : i >= 4 ? "sm:hidden" : ""}`}>
             <ProductCard p={p} i={i} />
           </div>
         ))}
@@ -133,39 +133,20 @@ export default function HomeView({ preloaded }: { preloaded: Preloaded<typeof ap
   const sections = d.rows ?? [];
   const saleTitle = maxOff > 0 ? `Up To ${maxOff}% Off Selected Items` : "On Sale";
 
-  // Admin "slide" banners first; otherwise build slides from the store's own products and offers.
-  const adminSlides: Slide[] = d.banners
-    .filter((b) => b.kind === "slide")
-    .map((b) => ({ id: b._id, title: b.title, subtitle: b.subtitle, cta: b.cta, link: b.link, image: b.image, theme: b.theme }));
-  // No admin slides yet: build them from real products (sale first, then new, then best sellers).
-  const themes = ["peach", "sun", "sage", "sky", "lilac"];
-  const autoSrc: { p: CardProduct; eyebrow: string }[] = [
-    ...d.sale.map((p) => ({ p, eyebrow: `${discountPct(p.price, p.compareAtPrice)}% OFF THIS WEEK` })),
-    ...d.newArrivals.map((p) => ({ p, eyebrow: "NEW IN THIS WEEK" })),
-    ...d.bestSellers.map((p) => ({ p, eyebrow: "BEST SELLER" })),
-  ].filter((x, k, arr) => x.p.image && arr.findIndex((y) => y.p._id === x.p._id) === k);
-  const auto: Slide[] = autoSrc.slice(0, 5).map(({ p, eyebrow }, k) => {
-    const off = discountPct(p.price, p.compareAtPrice);
-    return {
-      id: "a-" + p._id,
-      eyebrow,
-      title: p.name,
-      cta: "Shop now",
-      link: `/product/${p.slug}`,
-      image: p.image,
-      theme: themes[k % themes.length],
-      price: naira(p.price),
-      oldPrice: off > 0 && p.compareAtPrice ? naira(p.compareAtPrice) : undefined,
-      category: p.categoryName,
-      badge: off > 0 ? `${off}%` : undefined,
-    };
-  });
-  const slides = adminSlides.length > 0 ? adminSlides : auto;
+  // Category tiles for the "shop by material" slide: category photo, else a photo of one of its products.
+  const catTiles: CatTile[] = d.categories.map((c) => ({
+    id: c._id,
+    name: c.name,
+    slug: c.slug,
+    icon: c.icon,
+    image: c.image ?? pool.find((p) => p.categorySlug === c.slug && p.image)?.image ?? null,
+    count: c.count,
+  }));
 
   return (
     <div className="pb-6">
       <WelcomeCard />
-      <Slideshow slides={slides} />
+      <CategorySlide cats={catTiles} tagline="Quality materials at fixed prices, delivered across Nigeria." />
       <PhoneHome d={d} />
 
       {/* TODAY'S BEST DEALS */}
@@ -175,9 +156,9 @@ export default function HomeView({ preloaded }: { preloaded: Preloaded<typeof ap
       {d.bestSellers.length > 0 && (
         <m.section {...reveal} className="container-x mt-10 hidden sm:mt-14 sm:block">
           <Head title="Best Sellers" href="/shop?sort=popular" />
-          <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-            {d.bestSellers.slice(0, 5).map((p, i) => (
-              <div key={p._id} className={i === 3 ? "hidden lg:block" : i === 4 ? "hidden xl:block" : ""}><FeatureCard p={p as CardProduct} /></div>
+          <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {d.bestSellers.slice(0, 4).map((p, i) => (
+              <div key={p._id} className={i === 3 ? "hidden lg:block" : ""}><FeatureCard p={p as CardProduct} /></div>
             ))}
           </div>
         </m.section>

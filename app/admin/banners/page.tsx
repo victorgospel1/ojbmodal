@@ -24,12 +24,12 @@ const SECTIONS: {
   titleLabel: string;
   textLabel?: string;
   tagLabel?: string; // small label shown on the photo
+  noteLabel?: string; // optional extra short text (saved in the note field)
   button?: boolean;
   price?: boolean;
   empty: string;
 }[] = [
-  { kind: "hero", title: "Main headline", where: "The big words under the slideshow.", single: true, add: "Set the headline", titleLabel: "Headline", textLabel: "Short paragraph", button: true, empty: "Using the default headline." },
-  { kind: "slide", title: "Home slideshow", where: "The photos that slide across the top of the home page. Add as many as you like.", add: "Add a slide", photo: "Wide photo, landscape (about 1600×700)", titleLabel: "Headline on the slide", textLabel: "Smaller line under it", button: true, empty: "No slides yet. Until you add some, a slideshow is made from your products." },
+  { kind: "hero", title: "Main headline", where: "The big words at the top of the home page.", single: true, add: "Set the headline", titleLabel: "Headline", textLabel: "Short paragraph", button: true, empty: "Using the default headline." },
   { kind: "card", title: "Big cards", where: "Cards that slide across the page. Add as many as you like.", add: "Add a card", photo: "Tall photo, portrait (about 800×1000)", titleLabel: "Name (e.g. product name)", textLabel: "Price or short line (e.g. ₦12,500)", tagLabel: "Small label on the photo (e.g. Necklaces)", empty: "No cards yet. Until you add some, your featured products are shown." },
   { kind: "spotlight", title: "Product of the month", where: "The big photo with text beside it.", single: true, add: "Set the product of the month", photo: "Square photo (about 1000×1000)", titleLabel: "Product name", textLabel: "Short description", price: true, button: true, empty: "Not set. Your best-selling product is shown automatically." },
   { kind: "wide", title: "Closing strip", where: "The wide message near the bottom of the page.", single: true, add: "Set the closing strip", titleLabel: "Message", textLabel: "Smaller line", button: true, empty: "No strip yet." },
@@ -221,11 +221,11 @@ export default function AdminBanners() {
             );
           })}
 
-          {banners.some((b) => b.kind === "side" || b.kind === "mosaic") && (
+          {banners.some((b) => b.kind === "side" || b.kind === "mosaic" || b.kind === "slide") && (
             <section className="rounded-3xl bg-white p-5 sm:p-6">
               <h2 className="text-lg font-semibold">Old banners (not shown any more)</h2>
               <ul className="mt-3 space-y-2">
-                {banners.filter((b) => b.kind === "side" || b.kind === "mosaic").map((b) => (
+                {banners.filter((b) => b.kind === "side" || b.kind === "mosaic" || b.kind === "slide").map((b) => (
                   <li key={b._id} className="flex items-center justify-between gap-3 rounded-xl bg-brand-50 px-3 py-2 text-sm">
                     <span className="truncate">{b.title}</span>
                     <button aria-label={`Delete ${b.title}`} className="rounded-full p-1.5 text-sale hover:bg-red-50" onClick={() => void run(() => remove({ id: b._id }), "Deleted", errMsg)}><Trash2 className="h-4 w-4" /></button>
@@ -308,6 +308,12 @@ export default function AdminBanners() {
                 <div>
                   <label className="label" htmlFor="bn">Price (e.g. ₦12,500)</label>
                   <input id="bn" className="input" maxLength={40} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} />
+                </div>
+              )}
+              {sec.noteLabel && (
+                <div>
+                  <label className="label" htmlFor="bnl">{sec.noteLabel}</label>
+                  <input id="bnl" className="input" maxLength={40} value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} />
                 </div>
               )}
               {sec.tagLabel && (

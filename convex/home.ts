@@ -66,7 +66,7 @@ export const get = query({
       bestSellers: await Promise.all(
         [...products]
           .sort((a, b) => b.sold - a.sold || b._creationTime - a._creationTime)
-          .slice(0, 3)
+          .slice(0, 4)
           .map(async (p) => ({ ...(await card(p)), description: p.description.slice(0, 110) })),
       ),
       banners,
