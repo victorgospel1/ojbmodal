@@ -7,7 +7,6 @@ import { ChevronRight } from "lucide-react";
 import type { api } from "@/convex/_generated/api";
 import { FeatureCard, ProductCard, ProductImage, type CardProduct } from "@/components/ui";
 import { m, reveal } from "@/components/motion";
-import { CategorySlide, type CatTile } from "@/components/CategorySlide";
 import { discountPct, naira } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { useSettings } from "@/components/Providers";
@@ -105,7 +104,7 @@ function PhoneHome({ d }: { d: { newArrivals: CardProduct[]; deals: CardProduct[
             <Link href="/shop?sort=popular" className="flex items-center text-[11px] font-semibold">See All <ChevronRight className="h-3 w-3" /></Link>
           </div>
           <div className="no-scrollbar flex snap-x scroll-pl-4 gap-3 overflow-x-auto px-4 pb-6">
-            {feature.map((p) => <div key={p._id} className="w-[76%] shrink-0 snap-start"><FeatureCard p={p} /></div>)}
+            {feature.map((p) => <div key={p._id} className="w-[46%] shrink-0 snap-start"><FeatureCard p={p} /></div>)}
           </div>
         </section>
       )}
@@ -126,27 +125,14 @@ function PhoneHome({ d }: { d: { newArrivals: CardProduct[]; deals: CardProduct[
 export default function HomeView({ preloaded }: { preloaded: Preloaded<typeof api.home.get> }) {
   const d = usePreloadedQuery(preloaded);
 
-  const pool = [...d.deals, ...d.sale, ...d.newArrivals].filter((p, i, a) => a.findIndex((x) => x._id === p._id) === i);
-  const withImg = pool.filter((p) => p.image);
   const maxOff = Math.max(0, ...d.sale.map((p) => discountPct(p.price, p.compareAtPrice)));
 
   const sections = d.rows ?? [];
   const saleTitle = maxOff > 0 ? `Up To ${maxOff}% Off Selected Items` : "On Sale";
 
-  // Category tiles for the "shop by material" slide: category photo, else a photo of one of its products.
-  const catTiles: CatTile[] = d.categories.map((c) => ({
-    id: c._id,
-    name: c.name,
-    slug: c.slug,
-    icon: c.icon,
-    image: c.image ?? pool.find((p) => p.categorySlug === c.slug && p.image)?.image ?? null,
-    count: c.count,
-  }));
-
   return (
     <div className="pb-6">
       <WelcomeCard />
-      <CategorySlide cats={catTiles} tagline="Quality materials at fixed prices, delivered across Nigeria." />
       <PhoneHome d={d} />
 
       {/* TODAY'S BEST DEALS */}

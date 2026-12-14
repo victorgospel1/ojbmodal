@@ -247,7 +247,7 @@ export default function ShopView({ preloaded, args }: { preloaded: Preloaded<typ
           </div>
           <div ref={rail} className="no-scrollbar -mx-4 flex snap-x scroll-pl-4 gap-5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
             {recItems.map((p) => (
-              <div key={p._id} className="w-[76%] shrink-0 snap-start sm:w-[calc((100%-2.5rem)/3)] xl:w-[calc((100%-3.75rem)/4)]"><FeatureCard p={p} /></div>
+              <div key={p._id} className="w-[46%] shrink-0 snap-start sm:w-[calc((100%-2.5rem)/3)] xl:w-[calc((100%-3.75rem)/4)]"><FeatureCard p={p} /></div>
             ))}
           </div>
         </section>
