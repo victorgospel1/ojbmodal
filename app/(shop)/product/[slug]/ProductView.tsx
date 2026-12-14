@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { usePreloadedQuery, type Preloaded } from "convex/react";
-import { BadgeCheck, Check, ChevronLeft, Heart, MessageCircle, Minus, Plus, Share2, ShieldCheck, ShoppingBag, ShoppingCart, Truck } from "lucide-react";
+import { BadgeCheck, Check, Heart, MessageCircle, Minus, Plus, ShieldCheck, ShoppingCart, Truck } from "lucide-react";
 import type { api } from "@/convex/_generated/api";
 import { ProductImage, ProductRow } from "@/components/ui";
 import { useSettings } from "@/components/Providers";
@@ -83,94 +83,95 @@ export default function ProductView({ preloaded }: { preloaded: Preloaded<typeof
       else await navigator.clipboard.writeText(url);
     } catch {}
   };
+  const nImg = Math.max(1, p.images.length);
+  let swipeX: number | null = null;
+  const chip = (on: boolean, out: boolean) => `flex h-10 min-w-10 items-center justify-center rounded-xl px-3.5 text-[13px] transition disabled:opacity-35 ${on ? "border-[1.5px] border-ink bg-white" : "border-[1.5px] border-transparent bg-white shadow-[0_1px_6px_rgba(0,0,0,0.14)]"} ${out ? "line-through" : ""}`;
+  // Phone layout copied from the reference: logo + menu dots, big floating photo, dots, white sheet with name, heart, text, price and outlined Add to cart.
   const mobile = (
     <div className="lg:hidden">
-      {/* photo bleeds to the screen edges; round back / share buttons on top, thumbnails down the right */}
-      <div className="relative h-[62vh] min-h-[380px] overflow-hidden bg-tile">
-        <ProductImage src={p.images[active]} alt={p.name} sizes="100vw" priority />
-        <button type="button" onClick={() => router.back()} aria-label="Back" className="absolute left-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-ink text-white"><ChevronLeft className="h-5 w-5" /></button>
-        <button type="button" onClick={share} aria-label="Share" className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-ink text-white"><Share2 className="h-[18px] w-[18px]" /></button>
-        {p.images.length > 1 && (
-          <ul className="absolute right-3 top-20 flex max-h-[55%] flex-col gap-2 overflow-y-auto no-scrollbar">
+      <div
+        className="relative h-[52vh] min-h-[340px] max-h-[520px] bg-white"
+        onTouchStart={(e) => { swipeX = e.touches[0].clientX; }}
+        onTouchEnd={(e) => {
+          if (swipeX == null || nImg < 2) return;
+          const dx = e.changedTouches[0].clientX - swipeX;
+          swipeX = null;
+          if (Math.abs(dx) > 40) setActive((i) => (i + (dx < 0 ? 1 : -1) + nImg) % nImg);
+        }}
+      >
+        <button type="button" onClick={share} aria-label="Share" className="absolute right-6 top-6 z-10 grid h-8 w-8 grid-cols-2 place-content-center gap-1">
+          {[0, 1, 2, 3].map((k) => <span key={k} className="h-2 w-2 rounded-full bg-[#9a9a9a]" />)}
+        </button>
+        <div className="absolute inset-x-8 bottom-12 top-16">
+          {p.images[active] ? <Image src={p.images[active]} alt={p.name} fill sizes="100vw" priority className="object-contain" /> : <ProductImage src={null} alt={p.name} icon={null} />}
+        </div>
+        {nImg > 1 && (
+          <div className="absolute inset-x-0 bottom-5 flex items-center justify-center gap-8">
             {p.images.map((src, i) => (
-              <li key={src}>
-                <button type="button" onClick={() => setActive(i)} aria-label={`Show image ${i + 1}`} className={`relative block h-12 w-12 overflow-hidden rounded-xl bg-white/70 ring-2 ${i === active ? "ring-ink" : "ring-white/60"}`}>
-                  <Image src={src} alt="" fill sizes="48px" className="object-cover" />
-                </button>
-              </li>
+              <button key={src} type="button" onClick={() => setActive(i)} aria-label={`Show image ${i + 1}`} aria-current={i === active} className="flex h-4 w-4 items-center justify-center">
+                <span className={`block rounded-full transition-all ${i === active ? "h-4 w-4 border-[3px] border-[#ddd] bg-[#b5b5b5]" : "h-[7px] w-[7px] bg-[#cfcfcf]"}`} />
+              </button>
             ))}
-          </ul>
+          </div>
         )}
       </div>
 
       {/* white sheet overlapping the photo */}
-      <div className="relative -mt-7 rounded-t-[32px] bg-white px-5 pb-8 pt-5 shadow-[0_-10px_30px_rgba(0,0,0,0.06)]">
-        <div className="-mt-[3.1rem] mb-3 flex gap-2">
-          {pct > 0 && <span className="rounded-full bg-ink px-3 py-1 text-xs font-semibold text-white">Discount {pct}%</span>}
-          {p.category && <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-ink shadow-sm">{p.category.name}</span>}
-        </div>
+      <div className="relative -mt-6 rounded-[40px] bg-white px-7 pb-10 pt-8 shadow-[0_-18px_40px_-10px_rgba(0,0,0,0.12)]">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-[26px] font-semibold leading-tight tracking-tight">{p.name}</h1>
-            <p className="mt-1 text-sm text-muted">
-              {variants.length > 0 && !selected && (needColor || needSize) ? "Choose options" : available > 0 ? (available <= 5 ? `Only ${available} left` : "In stock") : "Out of stock"}
-            </p>
+            <h1 className="text-[28px] font-bold leading-[1.1] tracking-tight text-ink">{p.name}</h1>
+            {p.category && <p className="mt-1 text-[17px] italic text-[#777]">{p.category.name}</p>}
           </div>
-          <button type="button" onClick={() => toggleWish(p._id)} aria-pressed={wished} aria-label={wished ? "Remove from wishlist" : "Add to wishlist"} className="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
-            <Heart className={`h-6 w-6 ${wished ? "fill-sale text-sale" : ""}`} />
+          <button type="button" onClick={() => toggleWish(p._id)} aria-pressed={wished} aria-label={wished ? "Remove from wishlist" : "Add to wishlist"} className="mt-1 shrink-0">
+            <Heart className={`h-8 w-8 ${wished ? "fill-[#e5484d] text-[#e5484d]" : "text-[#e5484d]"}`} strokeWidth={wished ? 0 : 1.8} />
           </button>
         </div>
 
+        {p.description && <p className="mt-5 line-clamp-5 whitespace-pre-line text-[14px] leading-relaxed text-[#777]">{p.description}</p>}
+
         {needColor && (
           <div className="mt-5">
-            <p className="text-sm font-semibold">Select colour{color ? `: ${color}` : ""}</p>
-            <div className="mt-2.5 flex flex-wrap gap-2.5">
-              {colors.map((c) => {
-                const out = optionStock(c, size) < 1;
-                return <button key={c} type="button" disabled={out} onClick={() => { setColor(c); setError(""); }} aria-pressed={color === c} className={`rounded-full px-4 py-2.5 text-sm font-semibold transition ${color === c ? "bg-ink text-white" : "bg-tile"} ${out ? "line-through opacity-40" : ""}`}>{c}</button>;
-              })}
+            <p className="text-sm font-medium text-ink">Select colour{color ? `: ${color}` : ""}</p>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              {colors.map((c) => { const out = optionStock(c, size) < 1; return <button key={c} type="button" disabled={out} onClick={() => { setColor(c); setError(""); }} aria-pressed={color === c} className={chip(color === c, out)}>{c}</button>; })}
             </div>
           </div>
         )}
         {needSize && (
           <div className="mt-5">
-            <p className="text-sm font-semibold">Select size{size ? `: ${size}` : ""}</p>
-            <div className="mt-2.5 flex flex-wrap gap-2.5">
-              {sizes.map((sz) => {
-                const out = optionStock(color, sz) < 1;
-                return <button key={sz} type="button" disabled={out} onClick={() => { setSize(sz); setError(""); }} aria-pressed={size === sz} className={`flex h-12 min-w-12 items-center justify-center rounded-full px-3 text-sm font-semibold transition ${size === sz ? "bg-ink text-white" : "bg-tile"} ${out ? "line-through opacity-40" : ""}`}>{sz}</button>;
-              })}
+            <p className="text-sm font-medium text-ink">Select size{size ? `: ${size}` : ""}</p>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              {sizes.map((sz) => { const out = optionStock(color, sz) < 1; return <button key={sz} type="button" disabled={out} onClick={() => { setSize(sz); setError(""); }} aria-pressed={size === sz} className={chip(size === sz, out)}>{sz}</button>; })}
             </div>
           </div>
         )}
 
-        <div className="mt-6 flex items-end justify-between gap-4">
-          <div>
-            <p className="mb-2 text-sm font-semibold">Qty</p>
-            <div className="flex items-center gap-1 rounded-full bg-tile p-1">
-              <button type="button" aria-label="Decrease quantity" className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm" onClick={() => setQty((q) => Math.max(1, q - 1))}><Minus className="h-4 w-4" /></button>
-              <span className="w-9 text-center text-lg font-semibold" aria-live="polite">{qty}</span>
-              <button type="button" aria-label="Increase quantity" className="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm" onClick={() => setQty((q) => Math.min(Math.max(1, available || 20), 20, q + 1))}><Plus className="h-4 w-4" /></button>
-            </div>
-          </div>
-          <div className="text-right">
-            <p className="text-xs font-semibold">Total price</p>
-            {p.compareAtPrice && <p className="text-xs text-muted line-through">{naira(p.compareAtPrice * qty)}</p>}
-            <p className="text-[26px] font-semibold leading-tight">{naira(total)}</p>
+        <div className="mt-5 flex items-center justify-between">
+          <span className="text-sm font-medium text-ink">Quantity</span>
+          <div className="flex items-center gap-3">
+            <button type="button" aria-label="Decrease quantity" className="flex h-9 w-9 items-center justify-center rounded-full shadow-[0_1px_6px_rgba(0,0,0,0.18)]" onClick={() => setQty((q) => Math.max(1, q - 1))}><Minus className="h-4 w-4" /></button>
+            <span className="w-6 text-center text-base font-semibold" aria-live="polite">{qty}</span>
+            <button type="button" aria-label="Increase quantity" className="flex h-9 w-9 items-center justify-center rounded-full shadow-[0_1px_6px_rgba(0,0,0,0.18)]" onClick={() => setQty((q) => Math.min(Math.max(1, available || 20), 20, q + 1))}><Plus className="h-4 w-4" /></button>
           </div>
         </div>
 
         {error && <p role="alert" className="mt-3 text-sm font-medium text-sale">{error}</p>}
-        <button type="button" onClick={() => add(false)} disabled={variants.length === 0 && available < 1} className="mt-5 flex h-14 w-full items-center justify-center gap-2.5 rounded-full bg-gradient-to-b from-[#2d2d2d] to-black text-lg font-semibold text-white shadow-[0_8px_20px_rgba(0,0,0,0.25)] transition active:scale-[0.98] disabled:opacity-50">
-          {added ? <><Check className="h-5 w-5" /> Added</> : <><ShoppingBag className="h-5 w-5" /> Add to Bag</>}
-        </button>
-        <button type="button" onClick={() => add(true)} disabled={variants.length === 0 && available < 1} className="mt-3 h-12 w-full rounded-full bg-tile text-sm font-semibold">Buy now</button>
-        <a href={waLink(settings.whatsapp, waText)} target="_blank" rel="noopener noreferrer" className="mt-3 flex h-12 items-center justify-center gap-2 rounded-full border border-[#25D366] bg-[#25D366]/10 text-sm font-semibold text-[#128C7E]"><MessageCircle className="h-5 w-5" /> Ask on WhatsApp</a>
+        {available > 0 && available <= 5 && <p className="mt-3 text-xs text-[#777]">Only {available} left</p>}
 
-        <section className="mt-6">
-          <h2 className="mb-1.5 text-base font-semibold">Description</h2>
-          <p className="whitespace-pre-line text-sm leading-relaxed text-muted">{p.description}</p>
-        </section>
+        <div className="mt-7 flex items-center justify-between gap-4">
+          <div>
+            {p.compareAtPrice && p.compareAtPrice > price && <p className="text-xs text-[#999] line-through">{naira(p.compareAtPrice * qty)}</p>}
+            <p className="text-[26px] font-bold leading-tight tracking-tight text-ink">{naira(total)}</p>
+          </div>
+          <button type="button" onClick={() => add(false)} disabled={variants.length === 0 && available < 1} className="flex h-[50px] items-center rounded-full border-2 border-ink px-7 text-base font-bold text-ink transition active:bg-ink active:text-white disabled:opacity-40">
+            {added ? <><Check className="mr-1.5 h-5 w-5" /> Added</> : available < 1 && variants.length === 0 ? "Out of stock" : "Add to cart"}
+          </button>
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          <button type="button" onClick={() => add(true)} disabled={variants.length === 0 && available < 1} className="h-11 rounded-full bg-ink text-sm font-semibold text-white disabled:opacity-40">Buy now</button>
+          <a href={waLink(settings.whatsapp, waText)} target="_blank" rel="noopener noreferrer" className="flex h-11 items-center justify-center gap-2 rounded-full border border-[#25D366] bg-[#25D366]/10 text-sm font-semibold text-[#128C7E]"><MessageCircle className="h-4 w-4" /> WhatsApp</a>
+        </div>
       </div>
     </div>
   );

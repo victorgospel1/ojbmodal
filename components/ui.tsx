@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, ChevronRight, Heart, ImageIcon, ShoppingBag } from "lucide-react";
+import { ArrowUpRight, ChevronRight, Heart, ImageIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
 import type { FunctionReturnType } from "convex/server";
 import type { api } from "@/convex/_generated/api";
 import { CategoryIcon } from "@/lib/icons";
@@ -57,50 +58,43 @@ export function SectionHeader({ title, href, linkLabel = "View all", eyebrow }: 
 }
 
 /**
- * The one product card used everywhere (white version of the dark reference card):
- * rounded white card, soft grey photo panel with a dark heart button, name, category,
- * big price and a rounded square bag button.
+ * The one product card used everywhere (copied from the reference): rounded white card, soft grey photo panel
+ * with a heart, old price + orange price (category on the right), name, short description, dark "Buy now" button.
  */
 function ProductTile({ p, priority, i = 0, className = "" }: { p: CardProduct; priority?: boolean; i?: number; className?: string }) {
   const { wishlist, toggleWish, addToCart } = useStore();
+  const router = useRouter();
   const wished = wishlist.includes(p._id);
-  const pct = discountPct(p.price, p.compareAtPrice);
+  const onSale = !!p.compareAtPrice && p.compareAtPrice > p.price;
   const quick = p.inStock && !p.hasVariants;
-  const btn = "flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-ink text-white transition active:scale-95 sm:h-[54px] sm:w-[54px] sm:rounded-[18px]";
+  const btn = "flex h-10 w-full items-center justify-center rounded-xl bg-[#2a2a2a] text-[13px] font-medium text-white shadow-[inset_0_-2px_0_rgba(0,0,0,0.35)] transition active:scale-[0.98] sm:h-11 sm:text-[15px]";
   return (
-    <div className={`animate-rise group flex h-full min-w-0 flex-col rounded-[24px] bg-white p-1.5 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.18)] ring-1 ring-black/[0.06] sm:rounded-[30px] sm:p-2 ${className}`} style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
-      <div className="relative aspect-[1/0.84] overflow-hidden rounded-[18px] bg-tile sm:rounded-[23px]">
+    <div className={`animate-rise group flex h-full min-w-0 flex-col rounded-[22px] bg-white p-2.5 shadow-[0_8px_30px_-10px_rgba(0,0,0,0.18)] ring-1 ring-black/[0.05] sm:rounded-[28px] sm:p-3 ${className}`} style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
+      <div className="relative aspect-[1/0.7] overflow-hidden rounded-[14px] bg-[#f1f1f1] sm:rounded-[18px]">
         <Link href={`/product/${p.slug}`} aria-label={p.name} className="absolute inset-0">
           <ProductImage src={p.image} alt={p.name} icon={p.categoryIcon} priority={priority} className="transition duration-700 group-hover:scale-105" />
         </Link>
-        {!p.inStock ? (
-          <span className="absolute left-2 top-2 rounded-full bg-ink px-2.5 py-1 text-[10px] font-semibold text-white sm:left-3 sm:top-3 sm:text-xs">Sold out</span>
-        ) : pct > 0 ? (
-          <span className="absolute left-2 top-2 rounded-full bg-accent px-2.5 py-1 text-[10px] font-semibold text-white sm:left-3 sm:top-3 sm:text-xs">-{pct}%</span>
-        ) : null}
-        <button type="button" onClick={() => toggleWish(p._id)} aria-pressed={wished} aria-label={wished ? "Remove from wishlist" : "Add to wishlist"} className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-ink text-white transition active:scale-90 sm:right-3 sm:top-3 sm:h-9 sm:w-9">
-          <Heart className={`h-4 w-4 sm:h-[18px] sm:w-[18px] ${wished ? "fill-accent text-accent" : ""}`} />
+        {!p.inStock && <span className="absolute left-2 top-2 rounded-full bg-ink px-2.5 py-1 text-[10px] font-semibold text-white sm:left-2.5 sm:top-2.5 sm:text-xs">Sold out</span>}
+        <button type="button" onClick={() => toggleWish(p._id)} aria-pressed={wished} aria-label={wished ? "Remove from wishlist" : "Add to wishlist"} className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-[#e3e3e3]/90 text-[#7a7a7a] transition active:scale-90 sm:right-2.5 sm:top-2.5 sm:h-8 sm:w-8">
+          <Heart className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${wished ? "fill-accent text-accent" : ""}`} />
         </button>
       </div>
-      <div className="px-2 pt-2.5 sm:px-3 sm:pt-3.5">
-        <Link href={`/product/${p.slug}`} className="line-clamp-1 text-[14px] font-semibold leading-tight tracking-tight sm:text-lg">{p.name}</Link>
-        <p className="mt-0.5 truncate text-xs text-muted sm:text-sm">{p.categoryName}</p>
+      <div className="mt-2.5 flex items-center justify-between gap-2 sm:mt-3">
+        <p className="flex min-w-0 items-baseline gap-1.5">
+          {onSale && <s className="truncate text-[11px] text-[#777] sm:text-sm">{naira(p.compareAtPrice!)}</s>}
+          <b className="truncate text-[16px] font-semibold text-accent sm:text-[22px]">{naira(p.price)}</b>
+        </p>
+        <span className="hidden max-w-[40%] shrink-0 truncate text-[11px] text-muted sm:block sm:text-sm">{p.categoryName}</span>
       </div>
-      <div className="mt-auto flex items-end justify-between gap-2 px-2 pb-1 pt-3 sm:px-3 sm:pb-1.5 sm:pt-4">
-        <div className="min-w-0">
-          <p className="truncate text-[17px] font-semibold leading-none tracking-tight sm:text-[26px]">{naira(p.price)}</p>
-          <span className="mt-1 block h-3.5 truncate text-[11px] text-muted sm:h-4 sm:text-[13px]">{p.compareAtPrice && p.compareAtPrice > p.price ? <s>{naira(p.compareAtPrice)}</s> : null}</span>
-        </div>
+      <Link href={`/product/${p.slug}`} className="mt-1.5 line-clamp-1 text-[14px] font-medium leading-tight sm:mt-2 sm:text-xl">{p.name}</Link>
+      <p className="mb-3 mt-1 line-clamp-2 min-h-[2.5em] text-[11px] leading-snug text-[#666] sm:mb-3.5 sm:min-h-[4.2em] sm:line-clamp-3 sm:text-[14px]">{p.description || p.categoryName}</p>
+      <div className="mt-auto">
         {quick ? (
-          <button type="button" onClick={() => addToCart({ productId: p._id, qty: 1 })} aria-label={`Add ${p.name} to cart`} className={btn}>
-            <ShoppingBag className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={1.7} />
-          </button>
+          <button type="button" onClick={() => { addToCart({ productId: p._id, qty: 1 }, false); router.push("/checkout"); }} className={btn}>Buy now</button>
         ) : p.inStock ? (
-          <Link href={`/product/${p.slug}`} aria-label={`Choose options for ${p.name}`} className={btn}>
-            <ArrowUpRight className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={1.7} />
-          </Link>
+          <Link href={`/product/${p.slug}`} className={btn}>Choose options</Link>
         ) : (
-          <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-tile text-muted sm:h-[54px] sm:w-[54px] sm:rounded-[18px]"><ShoppingBag className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={1.7} /></span>
+          <span className="flex h-10 w-full items-center justify-center rounded-xl bg-[#ececec] text-[13px] font-medium text-muted sm:h-11 sm:text-[15px]">Out of stock</span>
         )}
       </div>
     </div>

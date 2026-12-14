@@ -96,6 +96,7 @@ export async function cardProduct(ctx: Ctx, p: Doc<"products">, categories: Map<
     _id: p._id,
     name: p.name,
     slug: p.slug,
+    description: p.description.replace(/\s+/g, " ").trim().slice(0, 110),
     price: p.price,
     compareAtPrice: p.compareAtPrice ?? null,
     image: first,
