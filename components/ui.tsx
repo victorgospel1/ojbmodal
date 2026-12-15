@@ -82,61 +82,72 @@ function PriceLine({ p, light = false }: { p: CardProduct; light?: boolean }) {
   );
 }
 
-/** White card with a thin black outline: inset rounded photo, round heart, name + category, big price, dark rounded bag button. */
+/** White card with a thin black outline: inset rounded photo, round heart, name + category, price and a round dark bag button. */
 function ProductTile({ p, priority, i = 0, className = "" }: { p: CardProduct; priority?: boolean; i?: number; className?: string }) {
   const { wished, toggleWish, quick, add } = useCardActions(p);
   const pct = discountPct(p.price, p.compareAtPrice);
-  const bag = "flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-ink text-white transition active:scale-95 sm:h-12 sm:w-12 sm:rounded-2xl";
+  const bag = "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-white transition active:scale-95 sm:h-10 sm:w-10";
+  const icon = <ShoppingBag className="h-[17px] w-[17px] sm:h-5 sm:w-5" strokeWidth={1.8} />;
   return (
-    <div className={`animate-rise group flex h-full min-w-0 flex-col rounded-[22px] border border-ink bg-white p-[6px] sm:rounded-[30px] sm:p-[7px] ${className}`} style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>
-      <div className="relative aspect-[1/0.92] overflow-hidden rounded-[16px] bg-[#f1f1f1] sm:rounded-[24px]">
+    <div className={`animate-rise group flex h-full min-w-0 flex-col rounded-[20px] border border-ink bg-white p-1.5 sm:rounded-[24px] ${className}`} style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>
+      <div className="relative aspect-[1/0.86] overflow-hidden rounded-[14px] bg-[#f1f1f1] sm:rounded-[18px]">
         <Link href={`/product/${p.slug}`} aria-label={p.name} className="absolute inset-0">
           <ProductImage src={p.image} alt={p.name} icon={p.categoryIcon} priority={priority} className="transition duration-700 group-hover:scale-105" />
         </Link>
-        {!p.inStock && <span className="absolute left-2 top-2 rounded-full bg-[#2a2a2a] px-2 py-0.5 text-[9px] font-semibold text-white sm:text-[10px]">Sold out</span>}
-        <button type="button" onClick={toggleWish} aria-pressed={wished} aria-label={wished ? "Remove from wishlist" : "Add to wishlist"} className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-[#2a2a2a] text-white sm:right-2 sm:top-2 sm:h-9 sm:w-9">
-          <Heart className={`h-3.5 w-3.5 sm:h-[18px] sm:w-[18px] ${wished ? "fill-accent text-accent" : ""}`} />
+        {!p.inStock && <span className="absolute left-2 top-2 rounded-full bg-ink px-2 py-0.5 text-[9px] font-semibold text-white sm:text-[10px]">Sold out</span>}
+        <button type="button" onClick={toggleWish} aria-pressed={wished} aria-label={wished ? "Remove from wishlist" : "Add to wishlist"} className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-ink text-white sm:h-8 sm:w-8">
+          <Heart className={`h-3 w-3 sm:h-4 sm:w-4 ${wished ? "fill-accent text-accent" : ""}`} />
         </button>
-        {pct > 0 && <span className="absolute bottom-1.5 left-1.5 rounded-full bg-accent px-2 py-0.5 text-[9px] font-semibold text-white sm:bottom-2 sm:left-2 sm:text-[11px]">-{pct}%</span>}
+        {pct > 0 && <span className="absolute bottom-1.5 left-1.5 rounded-full bg-accent px-1.5 py-0.5 text-[9px] font-semibold leading-none text-white sm:text-[10px]">-{pct}%</span>}
       </div>
-      <div className="flex flex-1 flex-col px-1.5 pb-1 pt-2 text-ink sm:px-2.5 sm:pt-3">
-        <Link href={`/product/${p.slug}`} className="line-clamp-1 text-[13px] font-medium leading-tight sm:text-[17px]">{p.name}</Link>
-        <p className="mt-0.5 line-clamp-1 text-[10.5px] text-[#777] sm:text-[13px]">{p.categoryName}</p>
-        <div className="mt-auto flex items-end justify-between gap-2 pt-2.5 sm:pt-4">
+      <div className="flex flex-1 flex-col px-1.5 pb-0.5 pt-1.5 text-ink sm:px-2 sm:pt-2">
+        <Link href={`/product/${p.slug}`} className="line-clamp-1 text-[12px] font-medium leading-tight sm:text-[14px]">{p.name}</Link>
+        <p className="line-clamp-1 text-[10px] text-[#888] sm:text-[11.5px]">{p.categoryName}</p>
+        <div className="mt-auto flex items-end justify-between gap-1.5 pt-1.5 sm:pt-2">
           <div className="min-w-0">
-            {pct > 0 && <s className="block text-[10px] leading-none text-[#999] sm:text-xs">{naira(p.compareAtPrice!)}</s>}
-            <b className="block truncate text-[16px] font-bold leading-tight sm:text-[22px]">{naira(p.price)}</b>
+            {pct > 0 && <s className="block text-[9.5px] leading-none text-[#999] sm:text-[11px]">{naira(p.compareAtPrice!)}</s>}
+            <b className="block truncate text-[14px] font-bold leading-tight sm:text-[18px]">{naira(p.price)}</b>
           </div>
           {p.inStock && (quick
-            ? <button type="button" onClick={add} aria-label={`Add ${p.name} to cart`} className={bag}><ShoppingBag className="h-[18px] w-[18px] sm:h-6 sm:w-6" strokeWidth={1.7} /></button>
-            : <Link href={`/product/${p.slug}`} aria-label={`Choose options for ${p.name}`} className={bag}><ShoppingBag className="h-[18px] w-[18px] sm:h-6 sm:w-6" strokeWidth={1.7} /></Link>)}
+            ? <button type="button" onClick={add} aria-label={`Add ${p.name} to cart`} className={bag}>{icon}</button>
+            : <Link href={`/product/${p.slug}`} aria-label={`Choose options for ${p.name}`} className={bag}>{icon}</Link>)}
         </div>
       </div>
     </div>
   );
 }
 
-/** Design B: full-photo card, text on a dark fade, white "Add to Cart +" pill. Used for Best Sellers. */
+/** Full-photo card for Best Sellers: category chip, heart, name + one line of text on a dark fade, price and a round white bag button. */
 function ProductTileB({ p, priority }: { p: CardProduct; priority?: boolean }) {
   const { wished, toggleWish, quick, add } = useCardActions(p);
-  const pill = "mt-2.5 flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-white text-[12px] font-semibold text-ink transition active:scale-[0.98] sm:h-11 sm:text-[14px]";
+  const pct = discountPct(p.price, p.compareAtPrice);
+  const bag = "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-ink shadow-md transition active:scale-95 sm:h-10 sm:w-10";
+  const icon = <ShoppingBag className="h-[17px] w-[17px] sm:h-5 sm:w-5" strokeWidth={1.8} />;
   return (
-    <div className="animate-rise group relative aspect-[3/4.2] min-w-0 overflow-hidden bg-[#111] shadow-[0_10px_28px_-12px_rgba(0,0,0,0.5)]">
+    <div className="animate-rise group relative aspect-[4/5] min-w-0 overflow-hidden rounded-[20px] bg-[#111] ring-1 ring-black/10 sm:rounded-[24px]">
       <Link href={`/product/${p.slug}`} aria-label={p.name} className="absolute inset-0">
         <ProductImage src={p.image} alt={p.name} icon={p.categoryIcon} priority={priority} className="transition duration-700 group-hover:scale-105" />
       </Link>
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
-      <button type="button" onClick={toggleWish} aria-pressed={wished} aria-label={wished ? "Remove from wishlist" : "Add to wishlist"} className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-xl bg-black/45 text-white backdrop-blur">
-        <Heart className={`h-4 w-4 ${wished ? "fill-accent text-accent" : ""}`} />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-black/90 via-black/55 to-transparent" />
+      <span className="pointer-events-none absolute left-2 top-2 max-w-[60%] truncate rounded-full bg-black/40 px-2 py-1 text-[9px] font-medium leading-none text-white backdrop-blur sm:left-3 sm:top-3 sm:text-[11px]">{pct > 0 ? `-${pct}% · ` : ""}{p.categoryName}</span>
+      <button type="button" onClick={toggleWish} aria-pressed={wished} aria-label={wished ? "Remove from wishlist" : "Add to wishlist"} className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur sm:right-3 sm:top-3 sm:h-8 sm:w-8">
+        <Heart className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${wished ? "fill-accent text-accent" : ""}`} />
       </button>
-      <div className="absolute inset-x-0 bottom-0 p-2.5 text-white sm:p-4">
-        <div className="flex items-center gap-1.5">
-          <Link href={`/product/${p.slug}`} className="line-clamp-1 text-[14px] font-bold leading-tight sm:text-[18px]">{p.name}</Link>
-          {p.inStock && <BadgeCheck className="h-4 w-4 shrink-0 fill-ok text-white" aria-label="In stock" />}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 p-2.5 text-white sm:p-3.5">
+        <div className="flex items-center gap-1">
+          <p className="line-clamp-1 text-[13px] font-semibold leading-tight sm:text-[16px]">{p.name}</p>
+          {p.inStock && <BadgeCheck className="h-3.5 w-3.5 shrink-0 fill-ok text-white sm:h-4 sm:w-4" aria-label="In stock" />}
         </div>
-        <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-white/75 sm:text-[13px]">{p.description || p.categoryName}</p>
-        <div className="mt-2"><PriceLine p={p} light /></div>
-        {p.inStock && (quick ? <button type="button" onClick={add} className={pill}>Add to Cart <Plus className="h-4 w-4" /></button> : <Link href={`/product/${p.slug}`} className={pill}>Choose options <Plus className="h-4 w-4" /></Link>)}
+        <p className="mt-0.5 line-clamp-1 text-[10px] text-white/70 sm:text-[12px]">{p.description || p.categoryName}</p>
+        <div className="pointer-events-auto mt-2 flex items-end justify-between gap-2">
+          <div className="min-w-0">
+            {pct > 0 && <s className="block text-[9.5px] leading-none text-white/55 sm:text-[11px]">{naira(p.compareAtPrice!)}</s>}
+            <b className="block truncate text-[15px] font-bold leading-tight sm:text-[19px]">{naira(p.price)}</b>
+          </div>
+          {p.inStock && (quick
+            ? <button type="button" onClick={add} aria-label={`Add ${p.name} to cart`} className={bag}>{icon}</button>
+            : <Link href={`/product/${p.slug}`} aria-label={`Choose options for ${p.name}`} className={bag}>{icon}</Link>)}
+        </div>
       </div>
     </div>
   );

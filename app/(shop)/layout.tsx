@@ -12,7 +12,7 @@ export default function ShopLayout({ children }: { children: React.ReactNode }) 
         Skip to content
       </a>
       <Header />
-      <main id="main" className="min-h-[60vh] pb-20 lg:pb-0">
+      <main id="main" className="min-h-[60vh] pb-28 lg:pb-0">
         {children}
       </main>
       <Footer />
