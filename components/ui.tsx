@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, ChevronRight, Heart, ImageIcon, ShoppingCart } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, ChevronRight, Heart, ImageIcon, Plus, ShoppingBag } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { FunctionReturnType } from "convex/server";
 import type { api } from "@/convex/_generated/api";
@@ -61,36 +61,83 @@ export function SectionHeader({ title, href, linkLabel = "View all", eyebrow }: 
  * The one product card used everywhere (copied from the reference): rounded white card, soft grey photo panel
  * with a heart, old price + orange price (category on the right), name, short description, dark "Buy now" button.
  */
-function ProductTile({ p, priority, i = 0, className = "" }: { p: CardProduct; priority?: boolean; i?: number; className?: string }) {
+function useCardActions(p: CardProduct) {
   const { wishlist, toggleWish, addToCart } = useStore();
-  const wished = wishlist.includes(p._id);
+  return {
+    wished: wishlist.includes(p._id),
+    toggleWish: () => toggleWish(p._id),
+    quick: p.inStock && !p.hasVariants,
+    add: () => addToCart({ productId: p._id, qty: 1 }, true),
+  };
+}
+
+function PriceLine({ p, light = false }: { p: CardProduct; light?: boolean }) {
   const pct = discountPct(p.price, p.compareAtPrice);
-  const quick = p.inStock && !p.hasVariants;
-  const cartBtn = "absolute bottom-1.5 right-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-ink shadow-[0_1px_6px_rgba(0,0,0,0.25)] transition active:scale-95 sm:h-8 sm:w-8";
-  // Compact marketplace tile: small square photo, round cart button on the photo, small text, price + discount + old price underneath.
   return (
-    <div className={`animate-rise group flex h-full min-w-0 flex-col ${className}`} style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>
-      <div className="relative aspect-square overflow-hidden rounded-[3px] bg-[#f4f4f4]">
+    <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+      <b className={`text-[14px] font-bold leading-none sm:text-[17px] ${light ? "text-white" : "text-ink"}`}>{naira(p.price)}</b>
+      {pct > 0 && <s className={`text-[10px] sm:text-xs ${light ? "text-white/60" : "text-[#999]"}`}>{naira(p.compareAtPrice!)}</s>}
+      {pct > 0 && <span className="rounded-full bg-accent px-1.5 text-[9px] font-semibold leading-[15px] text-white sm:text-[10px]">-{pct}%</span>}
+    </div>
+  );
+}
+
+/** White card with a thin black outline: inset rounded photo, round heart, name + category, big price, dark rounded bag button. */
+function ProductTile({ p, priority, i = 0, className = "" }: { p: CardProduct; priority?: boolean; i?: number; className?: string }) {
+  const { wished, toggleWish, quick, add } = useCardActions(p);
+  const pct = discountPct(p.price, p.compareAtPrice);
+  const bag = "flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-ink text-white transition active:scale-95 sm:h-12 sm:w-12 sm:rounded-2xl";
+  return (
+    <div className={`animate-rise group flex h-full min-w-0 flex-col rounded-[22px] border border-ink bg-white p-[6px] sm:rounded-[30px] sm:p-[7px] ${className}`} style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>
+      <div className="relative aspect-[1/0.92] overflow-hidden rounded-[16px] bg-[#f1f1f1] sm:rounded-[24px]">
         <Link href={`/product/${p.slug}`} aria-label={p.name} className="absolute inset-0">
           <ProductImage src={p.image} alt={p.name} icon={p.categoryIcon} priority={priority} className="transition duration-700 group-hover:scale-105" />
         </Link>
-        {!p.inStock && <span className="absolute left-1.5 top-1.5 rounded-full bg-ink px-2 py-0.5 text-[9px] font-semibold text-white sm:text-[10px]">Sold out</span>}
-        <button type="button" onClick={() => toggleWish(p._id)} aria-pressed={wished} aria-label={wished ? "Remove from wishlist" : "Add to wishlist"} className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-white/85 text-ink">
-          <Heart className={`h-3 w-3 ${wished ? "fill-accent text-accent" : ""}`} />
+        {!p.inStock && <span className="absolute left-2 top-2 rounded-full bg-[#2a2a2a] px-2 py-0.5 text-[9px] font-semibold text-white sm:text-[10px]">Sold out</span>}
+        <button type="button" onClick={toggleWish} aria-pressed={wished} aria-label={wished ? "Remove from wishlist" : "Add to wishlist"} className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-[#2a2a2a] text-white sm:right-2 sm:top-2 sm:h-9 sm:w-9">
+          <Heart className={`h-3.5 w-3.5 sm:h-[18px] sm:w-[18px] ${wished ? "fill-accent text-accent" : ""}`} />
         </button>
-        {quick ? (
-          <button type="button" onClick={() => addToCart({ productId: p._id, qty: 1 }, true)} aria-label={`Add ${p.name} to cart`} className={cartBtn}><ShoppingCart className="h-3.5 w-3.5 sm:h-4 sm:w-4" /></button>
-        ) : p.inStock ? (
-          <Link href={`/product/${p.slug}`} aria-label={`Choose options for ${p.name}`} className={cartBtn}><ShoppingCart className="h-3.5 w-3.5 sm:h-4 sm:w-4" /></Link>
-        ) : null}
+        {pct > 0 && <span className="absolute bottom-1.5 left-1.5 rounded-full bg-accent px-2 py-0.5 text-[9px] font-semibold text-white sm:bottom-2 sm:left-2 sm:text-[11px]">-{pct}%</span>}
       </div>
-      <Link href={`/product/${p.slug}`} className="mt-1.5 line-clamp-1 text-[11.5px] leading-tight text-[#333] sm:text-[13px]">{p.name}</Link>
-      <div className="mt-1 flex flex-wrap items-baseline gap-x-1 gap-y-0.5">
-        <b className="text-[13px] font-bold leading-none text-accent sm:text-[16px]">{naira(p.price)}</b>
-        {pct > 0 && <span className="rounded-[3px] border border-accent px-[3px] text-[9px] font-medium leading-[14px] text-accent sm:text-[10px]">-{pct}%</span>}
-        {pct > 0 && <s className="text-[10px] text-[#999] sm:text-xs">{naira(p.compareAtPrice!)}</s>}
+      <div className="flex flex-1 flex-col px-1.5 pb-1 pt-2 text-ink sm:px-2.5 sm:pt-3">
+        <Link href={`/product/${p.slug}`} className="line-clamp-1 text-[13px] font-medium leading-tight sm:text-[17px]">{p.name}</Link>
+        <p className="mt-0.5 line-clamp-1 text-[10.5px] text-[#777] sm:text-[13px]">{p.categoryName}</p>
+        <div className="mt-auto flex items-end justify-between gap-2 pt-2.5 sm:pt-4">
+          <div className="min-w-0">
+            {pct > 0 && <s className="block text-[10px] leading-none text-[#999] sm:text-xs">{naira(p.compareAtPrice!)}</s>}
+            <b className="block truncate text-[16px] font-bold leading-tight sm:text-[22px]">{naira(p.price)}</b>
+          </div>
+          {p.inStock && (quick
+            ? <button type="button" onClick={add} aria-label={`Add ${p.name} to cart`} className={bag}><ShoppingBag className="h-[18px] w-[18px] sm:h-6 sm:w-6" strokeWidth={1.7} /></button>
+            : <Link href={`/product/${p.slug}`} aria-label={`Choose options for ${p.name}`} className={bag}><ShoppingBag className="h-[18px] w-[18px] sm:h-6 sm:w-6" strokeWidth={1.7} /></Link>)}
+        </div>
       </div>
-      <p className="mt-0.5 hidden line-clamp-1 text-[11px] text-[#999] sm:block">{p.categoryName}</p>
+    </div>
+  );
+}
+
+/** Design B: full-photo card, text on a dark fade, white "Add to Cart +" pill. Used for Best Sellers. */
+function ProductTileB({ p, priority }: { p: CardProduct; priority?: boolean }) {
+  const { wished, toggleWish, quick, add } = useCardActions(p);
+  const pill = "mt-2.5 flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-white text-[12px] font-semibold text-ink transition active:scale-[0.98] sm:h-11 sm:text-[14px]";
+  return (
+    <div className="animate-rise group relative aspect-[3/4.2] min-w-0 overflow-hidden bg-[#111] shadow-[0_10px_28px_-12px_rgba(0,0,0,0.5)]">
+      <Link href={`/product/${p.slug}`} aria-label={p.name} className="absolute inset-0">
+        <ProductImage src={p.image} alt={p.name} icon={p.categoryIcon} priority={priority} className="transition duration-700 group-hover:scale-105" />
+      </Link>
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
+      <button type="button" onClick={toggleWish} aria-pressed={wished} aria-label={wished ? "Remove from wishlist" : "Add to wishlist"} className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-xl bg-black/45 text-white backdrop-blur">
+        <Heart className={`h-4 w-4 ${wished ? "fill-accent text-accent" : ""}`} />
+      </button>
+      <div className="absolute inset-x-0 bottom-0 p-2.5 text-white sm:p-4">
+        <div className="flex items-center gap-1.5">
+          <Link href={`/product/${p.slug}`} className="line-clamp-1 text-[14px] font-bold leading-tight sm:text-[18px]">{p.name}</Link>
+          {p.inStock && <BadgeCheck className="h-4 w-4 shrink-0 fill-ok text-white" aria-label="In stock" />}
+        </div>
+        <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-white/75 sm:text-[13px]">{p.description || p.categoryName}</p>
+        <div className="mt-2"><PriceLine p={p} light /></div>
+        {p.inStock && (quick ? <button type="button" onClick={add} className={pill}>Add to Cart <Plus className="h-4 w-4" /></button> : <Link href={`/product/${p.slug}`} className={pill}>Choose options <Plus className="h-4 w-4" /></Link>)}
+      </div>
     </div>
   );
 }
@@ -106,7 +153,7 @@ export function ShopCard({ p, priority, i = 0 }: { p: CardProduct; priority?: bo
   return <ProductTile p={p} priority={priority} i={i} />;
 }
 export function FeatureCard({ p }: { p: CardProduct }) {
-  return <ProductTile p={p} />;
+  return <ProductTileB p={p} />;
 }
 
 export function ProductGrid({ products, className = "" }: { products: CardProduct[]; className?: string }) {
@@ -127,10 +174,10 @@ export function ProductRow({ title, href, products, eyebrow }: { title: string; 
       <SectionHeader title={title} href={href} eyebrow={eyebrow} />
       <m.div
         {...staggerProps}
-        className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-x-3 sm:gap-y-5 sm:overflow-visible sm:px-0 md:grid-cols-5 lg:grid-cols-6"
+        className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-x-3 sm:gap-y-5 sm:overflow-visible sm:px-0 md:grid-cols-4 lg:grid-cols-5"
       >
         {products.slice(0, 12).map((p, i) => (
-          <m.div key={p._id} variants={staggerItem} className="w-[31%] shrink-0 snap-start sm:w-auto">
+          <m.div key={p._id} variants={staggerItem} className="w-[46%] shrink-0 snap-start sm:w-auto">
             <ProductCard p={p} priority={i < 2} />
           </m.div>
         ))}
@@ -141,7 +188,7 @@ export function ProductRow({ title, href, products, eyebrow }: { title: string; 
 
 export function ProductGridSkeleton({ n = 10 }: { n?: number }) {
   return (
-    <div className="grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-4 sm:gap-x-3 md:grid-cols-5 lg:grid-cols-6">
+    <div className="grid grid-cols-2 gap-x-2.5 gap-y-3.5 sm:grid-cols-3 sm:gap-x-3 md:grid-cols-4 lg:grid-cols-5">
       {Array.from({ length: n }).map((_, i) => (
         <div key={i}>
           <div className="skeleton aspect-square" />
@@ -192,7 +239,7 @@ export function PickGrid({ eyebrow, title, sub, products, href }: { eyebrow?: st
           ))}
         </div>
       )}
-      <div key={cat} className="grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-4 sm:gap-x-3 md:grid-cols-5 lg:grid-cols-6">
+      <div key={cat} className="grid grid-cols-2 gap-x-2.5 gap-y-3.5 sm:grid-cols-3 sm:gap-x-3 md:grid-cols-4 lg:grid-cols-5">
         {list.slice(0, 12).map((p, i) => (
           <ProductCard key={p._id} p={p} i={i} />
         ))}

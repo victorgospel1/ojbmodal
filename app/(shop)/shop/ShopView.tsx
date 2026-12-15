@@ -206,10 +206,10 @@ export default function ShopView({ preloaded, args }: { preloaded: Preloaded<typ
             <EmptyState title="No products found" text="Try a different search or clear your filters." action={{ href: "/shop", label: "See all products" }} />
           ) : (
             <>
-              <div className="grid grid-cols-3 gap-x-2 gap-y-4 sm:hidden">
+              <div className="grid grid-cols-2 gap-2.5 sm:hidden">
                 {data.items.map((p, i) => <PhoneCard key={p._id} p={p} priority={i < 2} />)}
               </div>
-              <div className="hidden gap-x-3 gap-y-5 sm:grid sm:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5">
+              <div className="hidden gap-x-3 gap-y-5 sm:grid sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                 {data.items.map((p, i) => <ShopCard key={p._id} p={p} i={i} priority={i < 3} />)}
               </div>
             </>
@@ -247,7 +247,7 @@ export default function ShopView({ preloaded, args }: { preloaded: Preloaded<typ
           </div>
           <div ref={rail} className="no-scrollbar -mx-4 flex snap-x scroll-pl-4 gap-5 overflow-x-auto px-4 sm:mx-0 sm:px-0">
             {recItems.map((p) => (
-              <div key={p._id} className="w-[31%] shrink-0 snap-start sm:w-[calc((100%-2.25rem)/4)] xl:w-[calc((100%-3rem)/5)]"><FeatureCard p={p} /></div>
+              <div key={p._id} className="w-[46%] shrink-0 snap-start sm:w-[calc((100%-2.25rem)/4)] xl:w-[calc((100%-3rem)/5)]"><FeatureCard p={p} /></div>
             ))}
           </div>
         </section>
