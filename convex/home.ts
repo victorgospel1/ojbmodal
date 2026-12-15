@@ -59,14 +59,14 @@ export const get = query({
           count: products.filter((p) => p.categoryId === c._id).length,
         })),
       ),
-      deals: await Promise.all(deals.slice(0, 6).map(card)),
-      sale: await Promise.all(onSale.slice(0, 10).map(card)),
-      newArrivals: await Promise.all(products.slice(0, 10).map(card)),
+      deals: await Promise.all(deals.slice(0, 12).map(card)),
+      sale: await Promise.all(onSale.slice(0, 12).map(card)),
+      newArrivals: await Promise.all(products.slice(0, 12).map(card)),
       rows,
       bestSellers: await Promise.all(
         [...products]
           .sort((a, b) => b.sold - a.sold || b._creationTime - a._creationTime)
-          .slice(0, 4)
+          .slice(0, 6)
           .map(async (p) => ({ ...(await card(p)), description: p.description.slice(0, 110) })),
       ),
       banners,

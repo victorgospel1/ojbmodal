@@ -66,33 +66,31 @@ function ProductTile({ p, priority, i = 0, className = "" }: { p: CardProduct; p
   const wished = wishlist.includes(p._id);
   const pct = discountPct(p.price, p.compareAtPrice);
   const quick = p.inStock && !p.hasVariants;
-  const cartBtn = "flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-[1.5px] border-ink text-ink transition active:scale-95 sm:h-10 sm:w-10";
-  // Marketplace-style tile: square photo with no frame, one-line name, price + old price + discount badge, round cart button.
+  const cartBtn = "absolute bottom-1.5 right-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-ink shadow-[0_1px_6px_rgba(0,0,0,0.25)] transition active:scale-95 sm:h-8 sm:w-8";
+  // Compact marketplace tile: small square photo, round cart button on the photo, small text, price + discount + old price underneath.
   return (
     <div className={`animate-rise group flex h-full min-w-0 flex-col ${className}`} style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>
-      <div className="relative aspect-square overflow-hidden rounded-[4px] bg-[#f4f4f4]">
+      <div className="relative aspect-square overflow-hidden rounded-[3px] bg-[#f4f4f4]">
         <Link href={`/product/${p.slug}`} aria-label={p.name} className="absolute inset-0">
           <ProductImage src={p.image} alt={p.name} icon={p.categoryIcon} priority={priority} className="transition duration-700 group-hover:scale-105" />
         </Link>
-        {!p.inStock && <span className="absolute left-2 top-2 rounded-full bg-ink px-2.5 py-1 text-[10px] font-semibold text-white sm:text-xs">Sold out</span>}
-        <button type="button" onClick={() => toggleWish(p._id)} aria-pressed={wished} aria-label={wished ? "Remove from wishlist" : "Add to wishlist"} className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-white/85 text-ink">
-          <Heart className={`h-3.5 w-3.5 ${wished ? "fill-accent text-accent" : ""}`} />
+        {!p.inStock && <span className="absolute left-1.5 top-1.5 rounded-full bg-ink px-2 py-0.5 text-[9px] font-semibold text-white sm:text-[10px]">Sold out</span>}
+        <button type="button" onClick={() => toggleWish(p._id)} aria-pressed={wished} aria-label={wished ? "Remove from wishlist" : "Add to wishlist"} className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-white/85 text-ink">
+          <Heart className={`h-3 w-3 ${wished ? "fill-accent text-accent" : ""}`} />
         </button>
-      </div>
-      <Link href={`/product/${p.slug}`} className="mt-2 line-clamp-1 text-[13px] leading-tight text-[#333] sm:text-[15px]">{p.name}</Link>
-      <div className="mt-1.5 flex items-center justify-between gap-2">
-        <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-          <b className="text-[17px] font-bold leading-none text-accent sm:text-[22px]">{naira(p.price)}</b>
-          {pct > 0 && <span className="rounded-[3px] border border-accent px-1 text-[10px] font-medium leading-4 text-accent sm:text-xs">-{pct}%</span>}
-          {pct > 0 && <s className="text-[11px] text-[#999] sm:text-sm">{naira(p.compareAtPrice!)}</s>}
-        </div>
         {quick ? (
-          <button type="button" onClick={() => addToCart({ productId: p._id, qty: 1 }, true)} aria-label={`Add ${p.name} to cart`} className={cartBtn}><ShoppingCart className="h-4 w-4 sm:h-5 sm:w-5" /></button>
+          <button type="button" onClick={() => addToCart({ productId: p._id, qty: 1 }, true)} aria-label={`Add ${p.name} to cart`} className={cartBtn}><ShoppingCart className="h-3.5 w-3.5 sm:h-4 sm:w-4" /></button>
         ) : p.inStock ? (
-          <Link href={`/product/${p.slug}`} aria-label={`Choose options for ${p.name}`} className={cartBtn}><ShoppingCart className="h-4 w-4 sm:h-5 sm:w-5" /></Link>
+          <Link href={`/product/${p.slug}`} aria-label={`Choose options for ${p.name}`} className={cartBtn}><ShoppingCart className="h-3.5 w-3.5 sm:h-4 sm:w-4" /></Link>
         ) : null}
       </div>
-      <p className="mt-1 line-clamp-1 text-[11px] text-[#888] sm:text-[13px]">{p.categoryName}</p>
+      <Link href={`/product/${p.slug}`} className="mt-1.5 line-clamp-1 text-[11.5px] leading-tight text-[#333] sm:text-[13px]">{p.name}</Link>
+      <div className="mt-1 flex flex-wrap items-baseline gap-x-1 gap-y-0.5">
+        <b className="text-[13px] font-bold leading-none text-accent sm:text-[16px]">{naira(p.price)}</b>
+        {pct > 0 && <span className="rounded-[3px] border border-accent px-[3px] text-[9px] font-medium leading-[14px] text-accent sm:text-[10px]">-{pct}%</span>}
+        {pct > 0 && <s className="text-[10px] text-[#999] sm:text-xs">{naira(p.compareAtPrice!)}</s>}
+      </div>
+      <p className="mt-0.5 hidden line-clamp-1 text-[11px] text-[#999] sm:block">{p.categoryName}</p>
     </div>
   );
 }
@@ -113,7 +111,7 @@ export function FeatureCard({ p }: { p: CardProduct }) {
 
 export function ProductGrid({ products, className = "" }: { products: CardProduct[]; className?: string }) {
   return (
-    <div className={`grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-6 md:grid-cols-4 ${className}`}>
+    <div className={`grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-4 sm:gap-x-3 sm:gap-y-5 md:grid-cols-5 lg:grid-cols-6 ${className}`}>
       {products.map((p) => (
         <ProductCard key={p._id} p={p} />
       ))}
@@ -129,10 +127,10 @@ export function ProductRow({ title, href, products, eyebrow }: { title: string; 
       <SectionHeader title={title} href={href} eyebrow={eyebrow} />
       <m.div
         {...staggerProps}
-        className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-x-4 sm:gap-y-6 sm:overflow-visible sm:px-0 md:grid-cols-4"
+        className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-x-3 sm:gap-y-5 sm:overflow-visible sm:px-0 md:grid-cols-5 lg:grid-cols-6"
       >
-        {products.slice(0, 8).map((p, i) => (
-          <m.div key={p._id} variants={staggerItem} className="w-[46%] shrink-0 snap-start sm:w-auto">
+        {products.slice(0, 12).map((p, i) => (
+          <m.div key={p._id} variants={staggerItem} className="w-[31%] shrink-0 snap-start sm:w-auto">
             <ProductCard p={p} priority={i < 2} />
           </m.div>
         ))}
@@ -143,7 +141,7 @@ export function ProductRow({ title, href, products, eyebrow }: { title: string; 
 
 export function ProductGridSkeleton({ n = 10 }: { n?: number }) {
   return (
-    <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4">
+    <div className="grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-4 sm:gap-x-3 md:grid-cols-5 lg:grid-cols-6">
       {Array.from({ length: n }).map((_, i) => (
         <div key={i}>
           <div className="skeleton aspect-square" />
@@ -194,8 +192,8 @@ export function PickGrid({ eyebrow, title, sub, products, href }: { eyebrow?: st
           ))}
         </div>
       )}
-      <div key={cat} className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 md:grid-cols-4">
-        {list.slice(0, 8).map((p, i) => (
+      <div key={cat} className="grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-4 sm:gap-x-3 md:grid-cols-5 lg:grid-cols-6">
+        {list.slice(0, 12).map((p, i) => (
           <ProductCard key={p._id} p={p} i={i} />
         ))}
       </div>

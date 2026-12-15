@@ -2,7 +2,7 @@ export default function Loading() {
   return (
     <div className="container-x py-8" aria-busy="true" aria-label="Loading">
       <div className="skeleton h-[300px] w-full" />
-      <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="mt-8 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
         {Array.from({ length: 5 }).map((_, i) => (
           <div key={i}>
             <div className="skeleton aspect-square" />

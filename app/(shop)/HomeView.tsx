@@ -29,9 +29,9 @@ function Row({ title, href, products, className = "" }: { title: string; href: s
   return (
     <m.section {...reveal} className={`container-x mt-10 sm:mt-14 ${className}`}>
       <Head title={title} href={href} />
-      <div className="no-scrollbar -mx-4 flex snap-x scroll-pl-4 gap-2.5 overflow-x-auto px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 md:grid-cols-4">
-        {products.slice(0, 6).map((p, i) => (
-          <div key={p._id} className={`w-[46%] shrink-0 snap-start sm:w-auto ${i === 3 ? "hidden md:block" : i >= 4 ? "sm:hidden" : ""}`}>
+      <div className="no-scrollbar -mx-4 flex snap-x scroll-pl-4 gap-2 overflow-x-auto px-4 pb-4 sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-3 sm:overflow-visible sm:px-0 md:grid-cols-5 lg:grid-cols-6">
+        {products.slice(0, 12).map((p, i) => (
+          <div key={p._id} className={`w-[31%] shrink-0 snap-start sm:w-auto`}>
             <ProductCard p={p} i={i} />
           </div>
         ))}
@@ -78,10 +78,10 @@ function WelcomeCard() {
 function PhoneHome({ d }: { d: { newArrivals: CardProduct[]; deals: CardProduct[]; sale: CardProduct[]; bestSellers?: CardProduct[]; rows?: { products: CardProduct[] }[]; categories: { _id: string; name: string; slug: string }[] } }) {
   const all = [...d.newArrivals, ...d.deals, ...d.sale, ...(d.rows ?? []).flatMap((r) => r.products)].filter((p, i, a) => a.findIndex((x) => x._id === p._id) === i);
   const feature = ((d.bestSellers && d.bestSellers.length ? d.bestSellers : all.filter((p) => p.image)).slice(0, 4)) as CardProduct[];
-  const first = all.slice(0, 6);
-  const rest = all.slice(6);
+  const first = all.slice(0, 12);
+  const rest = all.slice(12);
   const grid = (list: CardProduct[]) => (
-    <div className="grid grid-cols-2 items-stretch gap-2.5">
+    <div className="grid grid-cols-3 items-stretch gap-x-2 gap-y-4">
       {list.map((p, i) => <ProductCard key={p._id} p={p} i={i} />)}
     </div>
   );
@@ -104,7 +104,7 @@ function PhoneHome({ d }: { d: { newArrivals: CardProduct[]; deals: CardProduct[
             <Link href="/shop?sort=popular" className="flex items-center text-[11px] font-semibold">See All <ChevronRight className="h-3 w-3" /></Link>
           </div>
           <div className="no-scrollbar flex snap-x scroll-pl-4 gap-3 overflow-x-auto px-4 pb-6">
-            {feature.map((p) => <div key={p._id} className="w-[46%] shrink-0 snap-start"><FeatureCard p={p} /></div>)}
+            {feature.map((p) => <div key={p._id} className="w-[31%] shrink-0 snap-start"><FeatureCard p={p} /></div>)}
           </div>
         </section>
       )}
@@ -142,8 +142,8 @@ export default function HomeView({ preloaded }: { preloaded: Preloaded<typeof ap
       {d.bestSellers.length > 0 && (
         <m.section {...reveal} className="container-x mt-10 hidden sm:mt-14 sm:block">
           <Head title="Best Sellers" href="/shop?sort=popular" />
-          <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {d.bestSellers.slice(0, 4).map((p, i) => (
+          <div className="grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-4 sm:gap-x-3 md:grid-cols-5 lg:grid-cols-6">
+            {d.bestSellers.slice(0, 6).map((p, i) => (
               <div key={p._id} className={i === 3 ? "hidden lg:block" : ""}><FeatureCard p={p as CardProduct} /></div>
             ))}
           </div>
