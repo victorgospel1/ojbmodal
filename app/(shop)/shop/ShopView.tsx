@@ -110,8 +110,8 @@ export default function ShopView({ preloaded, args }: { preloaded: Preloaded<typ
 
   return (
     <div className="pb-10">
-      {/* phone: app-style top bar, sort tabs, category icons */}
-      <div className="sm:hidden">
+      {/* phone + tablet: app-style top bar, sort tabs, category icons */}
+      <div className="lg:hidden">
         <div className="container-x flex items-center gap-2.5 pt-3">
           <button type="button" onClick={() => router.back()} aria-label="Back" className="flex h-10 w-8 shrink-0 items-center justify-center"><ArrowLeft className="h-5 w-5" /></button>
           <form onSubmit={(e) => { e.preventDefault(); router.push(buildHref(args, { q: q.trim() || undefined })); }} className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border border-line px-3">
@@ -146,7 +146,7 @@ export default function ShopView({ preloaded, args }: { preloaded: Preloaded<typ
       </div>
 
       {/* hero: full-bleed photo, giant cropped "Shop" word, title/search card sitting on the content edges */}
-      <section className="relative hidden h-[250px] overflow-hidden bg-gradient-to-br from-[#3a3a3a] to-[#141414] sm:block sm:h-[340px] lg:h-[410px]">
+      <section className="relative hidden h-[410px] overflow-hidden bg-gradient-to-br from-[#3a3a3a] to-[#141414] lg:block">
         {heroImg && <Image src={heroImg} alt="" fill priority sizes="100vw" className="object-cover opacity-45" />}
         <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-4 select-none text-center text-[7.5rem] font-semibold leading-none tracking-tighter text-white sm:-bottom-[0.2em] sm:text-[16rem] lg:text-[21rem]">
           {args.q || activeCat ? title.slice(0, 9) : "Shop"}
@@ -164,7 +164,7 @@ export default function ShopView({ preloaded, args }: { preloaded: Preloaded<typ
         </div>
       </section>
 
-      <div className="container-x mt-4 grid gap-6 sm:mt-6 lg:grid-cols-[170px_1fr] lg:gap-8">
+      <div className="container-x mt-4 grid gap-6 lg:mt-6 lg:grid-cols-[170px_1fr] lg:gap-8">
         <aside className="hidden lg:block">
           <div className="sticky top-24">
             <h2 className="mb-3 text-base font-semibold">Category</h2>
@@ -209,7 +209,7 @@ export default function ShopView({ preloaded, args }: { preloaded: Preloaded<typ
               <div className="grid grid-cols-2 gap-2.5 sm:hidden">
                 {data.items.map((p, i) => <PhoneCard key={p._id} p={p} priority={i < 2} />)}
               </div>
-              <div className="hidden gap-x-3 gap-y-5 sm:grid sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+              <div className="hidden gap-x-3 gap-y-5 sm:grid sm:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5">
                 {data.items.map((p, i) => <ShopCard key={p._id} p={p} i={i} priority={i < 3} />)}
               </div>
             </>
